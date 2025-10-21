@@ -43,7 +43,7 @@ export async function handleAnalyzeProject(args: any): Promise<McpResponse> {
         };
 
     } catch (error) {
-        console.error('nalysis error:', error);
+        console.error('Analysis error:', error);
         throw new Error(`Failed to analyze project: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
 }
