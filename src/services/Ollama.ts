@@ -140,10 +140,10 @@ export class OllamaService {
     private summarizeIssues(issues: Issue[]): string {
         if (!issues || issues.length === 0) return 'No issues found';
 
-        const byStatus = issues.reduce((acc: any, issue: any) => {
+        const byStatus = issues.reduce((acc: Record<string, number>, issue: Issue) => {
             acc[issue.status_issue] = (acc[issue.status_issue] || 0) + 1;
             return acc;
-        }, {});
+        }, {} as Record<string, number>);
 
         const overdue = issues.filter((i: any) =>
             i.due_date && new Date(i.due_date) < new Date() && i.status_issue !== 'Done'
