@@ -35,7 +35,7 @@ export class OllamaService {
     }
 
     // The method to analyze project
-    async analyzeProject(projectData: any): Promise<ProjectAnalysis> {
+    async analyzeProject(projectData: ProjectData): Promise<ProjectAnalysis> {
         const prompt = this.buildAnalysisPrompt(projectData);
 
         try {
