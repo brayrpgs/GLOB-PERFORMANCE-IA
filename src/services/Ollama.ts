@@ -145,7 +145,7 @@ export class OllamaService {
             return acc;
         }, {} as Record<string, number>);
 
-        const overdue = issues.filter((i: any) =>
+        const overdue = issues.filter((i: Issue) =>
             i.due_date && new Date(i.due_date) < new Date() && i.status_issue !== 'Done'
         ).length;
 
