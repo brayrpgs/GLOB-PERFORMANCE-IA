@@ -1,0 +1,30 @@
+{
+  "name": "glob-performance-ia",
+  "version": "1.0.0",
+  "description": "Microservice for LookUp Project (Globales' course project) focused on giving an AI review about project's status.",
+  "license": "ISC",
+  "author": "Jamyr Gonzalez",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon --exec ts-node src/server.ts",
+    "build": "npx tsc",
+    "start": "npm run build && npx ts-node src/server.ts"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "express-validator": "^7.2.1",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.7.2",
+    "@types/pg": "^8.15.5",
+    "eslint": "^9.33.0",
+    "nodemon": "^3.1.10",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.2"
+  }
+}
