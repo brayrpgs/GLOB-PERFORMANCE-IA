@@ -19,8 +19,8 @@ export interface McpRequest {
 }
 
 export interface McpResponse {
-    content: Array<{
-        type: string;
-        text: string;
-    }>;
+  success: boolean;
+  statusCode?: number;
+  content?: { type: 'text'; text: string }[];
+  error?: string;
 }

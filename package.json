@@ -1,7 +1,7 @@
 {
   "name": "glob-performance-ia",
   "version": "1.0.0",
-  "description": "Microservice for LookUp Project (Globales' course project) focused on giving an IA reviewed feedback about project's status.",
+  "description": "Microservice for LookUp Project (Globales' course project) focused on giving an AI review about project's status.",
   "license": "ISC",
   "author": "Jamyr Gonzalez",
   "type": "commonjs",

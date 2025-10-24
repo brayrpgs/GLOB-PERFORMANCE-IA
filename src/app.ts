@@ -29,7 +29,7 @@ app.get('/health', async (_req, res) => {
 app.get('/analyze/:projectId', async (req, res) => {
 	const projectId = Number(req.params.projectId);
 
-    // Sanity check
+	// Sanity check
 	if (!Number.isInteger(projectId)) {
 		return res.status(400).json({ error: 'Invalid project ID' });
 	}
@@ -45,14 +45,21 @@ app.get('/analyze/:projectId', async (req, res) => {
 			},
 		});
 
-		let result;
+		const status = response.statusCode || (response.success ? 200 : 500);
+
+		// Early return because there was an error on MCP
+		if (!response.success) {
+			return res.status(status).json({
+				error: response.error || 'Unknown MCP error',
+			});
+		}
+
 		try {
-			result = JSON.parse(response.content?.[0]?.text ?? '{}');
+			const result = JSON.parse(response.content?.[0]?.text ?? '{}');
+			return res.status(status).json(result);
 		} catch {
 			return res.status(500).json({ error: 'Invalid response format from MCP' });
 		}
-
-		return res.status(200).json(result);
 	} catch (error) {
 		console.error('Analysis error:', error);
 

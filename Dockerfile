@@ -1,12 +1,12 @@
 FROM node:22.12-alpine
 
-RUN mkdir -p /home/app
-
 WORKDIR /home/app
 
-COPY . .
+COPY package*.json tsconfig.json ./
 
-RUN npm install
+RUN npm ci
+
+COPY . .
 
 RUN npm run build
 
