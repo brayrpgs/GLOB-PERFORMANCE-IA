@@ -1,0 +1,5 @@
+FROM ollama/ollama:0.3.12
+
+EXPOSE 11434
+
+ENTRYPOINT ["sh", "-c", "ollama serve & sleep 5 && ollama pull llama3.2:3b && wait"]
