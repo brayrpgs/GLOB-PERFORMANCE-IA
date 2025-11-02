@@ -6,8 +6,8 @@
             "esnext"
         ],
         "target": "ESNext",
-        "moduleResolution": "NodeNext",
-        "module": "NodeNext",
+        "moduleResolution": "Node",
+        "module": "CommonJS",
         "strict": false,
         "sourceMap": true,
         "esModuleInterop": true,
@@ -15,6 +15,6 @@
         "baseUrl": "./src"
     },
     "include": [
-        "src/**/*.ts"
+        "src/*.ts"
     ]
 }
