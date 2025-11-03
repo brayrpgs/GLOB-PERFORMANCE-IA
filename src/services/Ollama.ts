@@ -71,6 +71,65 @@ export class OllamaService {
         }
     }
 
+    // Method to send user's queries to AI
+    async queryOllama(
+        query: string, 
+        projectData: ProjectData, 
+        onPartialResponse?: (chunk: string) => void
+    ): Promise<any> {
+        const prompt = this.buildQueryPrompt(query, projectData);
+
+        const response = await fetch(`${this.baseUrl}/api/generate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                model: this.model, 
+                prompt, 
+                stream: true 
+            }),
+        });
+
+        if (!response.ok) {
+            throw new Error(`Ollama API error: ${response.statusText}`);
+        }
+
+        const reader = response.body?.getReader();
+        if (!reader) throw new Error('No stream from Ollama');
+
+        const decoder = new TextDecoder();
+        let fullText = '';
+
+        try {
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                const chunk = decoder.decode(value, { stream: true });
+                const lines = chunk.split('\n').filter(line => line.trim());
+                
+                for (const line of lines) {
+                    try {
+                        const parsed = JSON.parse(line);
+                        
+                        if (parsed.response) {
+                            fullText += parsed.response;
+                            
+                            if (onPartialResponse) {
+                                onPartialResponse(parsed.response);
+                            }
+                        }
+                    } catch (e) {
+                        console.warn('Failed to parse Ollama chunk:', line);
+                    }
+                }
+            }
+
+            return { response: fullText, done: true };
+        } catch (error) {
+            throw new Error(`Stream processing error: ${error instanceof Error ? error.message : 'Unknown'}`);
+        }
+    }
+
     // Helper for prompting a good request to AI
     private buildAnalysisPrompt(projectData: ProjectData): string {
         const { project, users, issues } = projectData;
@@ -87,22 +146,22 @@ export class OllamaService {
 
             ===== JSON RESPONSE FORMAT (EXAMPLE STRUCTURE ONLY) =====
             {
-                "summary": "brief overview of project status",
+                "summary": "...", // here goes the brief overview of project status
                 "health": {
                     "overallStatus": "Good | Moderate | Poor",
-                    "explanation": "detailed explanation"
+                    "explanation": "..." // here goes the detailed explanation about the project health
                 },
                 "productivity": {
                     "averageProductivity": number or null,
-                    "notes": "explanation based on team data"
+                    "notes": "..." // here goes the explanation of team productivity based on team data
                 },
                 "issues": {
-                    "overview": "summary of issues",
-                    "bottlenecks": ["list", "of", "bottlenecks"],
+                    "overview": "...", // here goes the summary of issues
+                    "bottlenecks": ["...", "..."], // here goes the array of bottlenecks on issues
                     "overdueCount": number
                 },
-                "risks": ["identified", "risks"],
-                "recommendations": ["actionable", "recommendations"]
+                "risks": ["...", "..."], // here goes the array of identified risks
+                "recommendations": ["...", "..."] // here goes the array of actionable recommendations
             }
             ===== END FORMAT EXAMPLE =====
 
@@ -133,6 +192,61 @@ export class OllamaService {
             5. Give recommendations tailored to this project
 
             Return ONLY the JSON object. Start with { and end with }
+        `;
+    }
+
+    // Helper to build prompt to query the AI Ollama model
+    private buildQueryPrompt(userQuery: string, projectData: ProjectData): string {
+    const { project, users, issues } = projectData;
+
+    return `
+        You are an **AI assistant specialized in software project management analytics**.
+        You have access to REAL project data provided below.  
+        Your goal is to **answer the USER QUERY accurately and concisely**, using only the provided data.
+
+        ====================
+        PROJECT INFORMATION
+        ====================
+        Name: ${project.name}
+        Description: ${project.description}
+        Status: ${project.status}
+        Progress: ${project.progress}%
+        Start Date: ${project.date_init}
+        End Date: ${project.date_end}
+
+        ====================
+        TEAM MEMBERS (${users?.length || 0})
+        ====================
+        ${users && users.length > 0 
+        ? users.map(u => `• ${u.username} — Role: ${u.role}, Productivity: ${u.productivity ?? 'Not available'}`).join('\n')
+        : 'No team members available'}
+
+        ====================
+        ISSUES SUMMARY (${issues?.length || 0})
+        ====================
+        ${this.summarizeIssues(issues)}
+
+        ====================
+        USER QUERY
+        ====================
+        ${userQuery}
+
+        ====================
+        TASK
+        ====================
+        1. Answer the query **only using the provided project data**.  
+        2. Do **not assume, imagine, or infer** missing information.  
+        3. Be **concise and factual** — respond directly to the question.  
+        4. Do **not include greetings, markdown, explanations, or bullet points**, unless directly relevant to the answer.  
+        5. If the question cannot be answered with certainty, reply exactly with:  
+        "It is difficult to answer this question with the available data."
+        6. If the query requests analysis, insights, or recommendations, base them strictly on measurable data (status, progress, issues, productivity, etc.).
+        7. Return only the **final textual answer**, no JSON or metadata.
+
+        ====================
+        OUTPUT FORMAT
+        ====================
+        Return only the final answer text, starting immediately with the response (no introduction and no JSON format).
         `;
     }
 
