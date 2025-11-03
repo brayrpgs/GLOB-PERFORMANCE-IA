@@ -70,4 +70,56 @@ app.get('/analyze/:projectId', async (req, res) => {
 	}
 });
 
+// Query the model based on given project context
+app.post('/query/:projectId', async (req, res) => {
+	const projectId = Number(req.params.projectId);
+	const { query } = req.body;
+
+	// Sanity check
+	if (!Number.isInteger(projectId)) {
+		return res.status(400).json({ error: 'Invalid project ID' });
+	}
+
+	if (!query) {
+		return res.status(400).json({ error: 'Query is required' });
+	}
+
+	// Headers for streaming
+	res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+	res.setHeader('Transfer-Encoding', 'chunked');
+	res.setHeader('Cache-Control', 'no-cache');
+	res.setHeader('Connection', 'keep-alive');
+
+	try {
+		await handleMcpRequest({
+			method: 'tools/call',
+			params: {
+				arguments: {
+					name: 'user_query',
+					arguments: { 
+						project_id: projectId, 
+						user_query: query, 
+						onPartialResponse: (chunk: string) => {
+							res.write(chunk);
+						}
+					},
+				},
+			},
+		});
+
+		res.end();
+	} catch (error) {
+		console.error('Analysis error:', error);
+
+		if (!res.headersSent) {
+			return res.status(500).json({
+				error: 'Failed to analyze project',
+				message: error instanceof Error ? error.message : 'Unknown error',
+			});
+		} else {
+			res.end(`\n\nError: ${error instanceof Error ? error.message : 'Unknown error'}`);
+		}
+	}
+});
+
 export default app;
