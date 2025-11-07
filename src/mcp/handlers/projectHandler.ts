@@ -1,10 +1,9 @@
 import { McpRequest, McpResponse } from '../types';
-import { handleAnalyzeProject, handleGetProjectData } from './toolHandler'; 
-import { analyzeProjectTool, getProjectDataTool } from '../tools';
+import { handleAnalyzeProject, handleGetProjectData, handleUserQuery } from './toolHandler'; 
+import { analyzeProjectTool, getProjectDataTool, userQueryTool } from '../tools';
 
 // Handles incoming MCP requests dynamically.
 export async function handleMcpRequest(request: McpRequest): Promise<McpResponse> {
-    console.log('[LOG] → handleMcpRequest called with:', request);
     const { method, params } = request;
 
     // Only support calls for tools (this is a handler to intercept requests and delegate to the tool handler what are we going to do)
@@ -30,6 +29,9 @@ export async function handleMcpRequest(request: McpRequest): Promise<McpResponse
     switch (toolName) {
         case analyzeProjectTool.name:
             return await handleAnalyzeProject(args);
+
+        case userQueryTool.name:
+            return await handleUserQuery(args);
 
         case getProjectDataTool.name:
             return await handleGetProjectData(args);

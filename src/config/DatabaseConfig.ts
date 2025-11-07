@@ -11,12 +11,4 @@ const pool = new Pool({
   database: process.env.POSTGRES_DB,
 });
 
-// Test connection
-pool.connect()
-  .then(client => {
-    console.log('Connected to PostgreSQL');
-    client.release();
-  })
-  .catch(err => console.error('Connection error:', err.stack));
-
 export default pool;

@@ -52,4 +52,5 @@ export interface ProjectData {
     project: Project;
     users: ProjectUser[];
     issues: Issue[];
+    lastTimeFetched?: Date;
 }
